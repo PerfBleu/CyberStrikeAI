@@ -1,8 +1,8 @@
-# CyberStrikeAI Documentation
+# 算网运营事业群自动化渗透测试平台 Documentation
 
 [中文](#中文文档) | [English](#english-documentation)
 
-CyberStrikeAI documentation is organized by user journey. Start with deployment, then move to the topic that matches your task.
+算网运营事业群自动化渗透测试平台 documentation is organized by user journey. Start with deployment, then move to the topic that matches your task.
 
 ## 中文文档
 

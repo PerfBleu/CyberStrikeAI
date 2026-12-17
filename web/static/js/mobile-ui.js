@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CyberStrikeAI — Mobile UI Runtime
+   算网运营事业群自动化渗透测试平台 — Mobile UI Runtime
    --------------------------------------------------------------------------
    与 mobile.css 配套的移动端交互层。设计语言参考 QuantumNous/new-api：
      - 768px 断点（matchMedia('(max-width: 767.98px)')）
@@ -45,8 +45,6 @@
         chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-2.9-.4L3 21l1.5-5.1A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>',
         hitl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5.5v6c0 5 3.4 9.3 8 10.5 4.6-1.2 8-5.5 8-10.5v-6L12 2z"/><path d="m9 12 2 2 4-4"/></svg>',
         tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.2"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4"/></svg>',
-        doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
-        github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.6.69.49A10.06 10.06 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>',
         theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>',
         lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>',
         top: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
@@ -465,9 +463,10 @@
         if ($('.m-drawer-head', sidebar)) return;
 
         var head = el('div', 'm-drawer-head m-mobile-only');
-        var brand = el('div', 'm-drawer-brand',
-            '<img src="/static/logo.png" alt="CyberStrikeAI">' +
-            '<span class="brand-wordmark"><span class="brand-wordmark__core">CyberStrike</span><span class="brand-wordmark__ai">AI</span></span>');
+        var brand = el('div', 'm-drawer-brand', '<img src="/static/logo.png" alt="">');
+        var wordmark = el('span', 'brand-wordmark');
+        label(wordmark, 'header.title', document.title);
+        brand.appendChild(wordmark);
         var close = el('button', 'm-close-btn', ICON.close);
         close.type = 'button';
         ariaLabel(close, 'mobile.closeNav', '关闭导航菜单');
@@ -671,20 +670,6 @@
         return btn;
     }
 
-    /* 次要操作在桌面端本来就有按钮，移动端只是把它们收进面板。
-       直接触发桌面控件，避免在本层再抄一份 URL 或行为（上游的仓库地址变过）。 */
-    function clickDesktopControl(matcher) {
-        var nodes = $$('.header-actions button, .header-actions a');
-        for (var i = 0; i < nodes.length; i++) {
-            var n = nodes[i];
-            var where = (n.getAttribute('onclick') || n.getAttribute('href') || '');
-            if (!matcher.test(where)) continue;
-            n.click();
-            return true;
-        }
-        return false;
-    }
-
     function currentThemeLabel() {
         var resolved = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
         return typeof window.t === 'function' ? (window.t('theme.' + resolved) || resolved) : resolved;
@@ -760,12 +745,6 @@
 
         var body = el('div', 'm-sheet-body');
 
-        body.appendChild(buildSheetItem('header.apiDocs', 'API 文档', 'doc', function () {
-            if (!clickDesktopControl(/\/api-docs/)) window.location.href = '/api-docs';
-        }));
-        body.appendChild(buildSheetItem('header.github', 'GitHub', 'github', function () {
-            clickDesktopControl(/github\.com/i);
-        }));
         body.appendChild(buildSheetItem('mobile.switchTheme', '切换主题', 'theme', function () {
             if (typeof window.cycleThemePreference === 'function') {
                 window.cycleThemePreference();

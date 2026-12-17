@@ -305,3 +305,26 @@ html body #webshell-db-profile-modal .webshell-db-toolbar label > span { color: 
 @media (max-width: 767.98px) {
     html body #webshell-db-profile-modal .webshell-db-toolbar { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 嵌在主平台里时只保留页面内容，目录由主平台侧栏承担。 */
+html.embed-mode header,
+html.embed-mode .main-sidebar {
+    display: none !important;
+}
+
+html.embed-mode .container {
+    height: 100vh;
+    background: var(--bg-secondary);
+    box-shadow: none;
+}
+
+html.embed-mode .main-layout,
+html.embed-mode .content-area,
+html.embed-mode .page.active {
+    height: 100%;
+    min-height: 0;
+}
+
+html.embed-mode .content-area {
+    background: var(--bg-secondary);
+}

@@ -180,7 +180,7 @@ function baseUrlFrom(cfg) {
 }
 
 /**
- * Request optional host permission for the configured CyberStrikeAI origin.
+ * Request optional host permission for the configured 算网运营事业群自动化渗透测试平台 origin.
  *
  * Keep chrome.permissions.request() synchronous with the caller's click event.
  * Awaiting permissions.contains() first can consume Chrome's transient user

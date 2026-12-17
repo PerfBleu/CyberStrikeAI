@@ -2,7 +2,7 @@
 
 [中文](../zh-CN/testing.md)
 
-Testing CyberStrikeAI means more than running Go tests. Agent, MCP, HITL, C2, WebShell, and frontend streaming all have different failure modes.
+Testing 算网运营事业群自动化渗透测试平台 means more than running Go tests. Agent, MCP, HITL, C2, WebShell, and frontend streaming all have different failure modes.
 
 ## Commands
 

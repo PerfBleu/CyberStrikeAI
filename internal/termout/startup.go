@@ -80,7 +80,7 @@ func printStartupWebUI(out io.Writer, opts StartupWebUIOptions) {
 	}
 
 	s.BlankLine()
-	s.Println(s.Bold(s.Cyan("CYBERSTRIKE AI")) + s.Dim("  /  secure workspace"))
+	s.Println(s.Bold(s.Cyan("算网运营事业群自动化渗透测试平台")))
 	s.Println(s.Dim(strings.Repeat("─", 60)))
 	s.Println(s.Green("● ONLINE") + "   " + s.Bold(s.White(urlFor(hosts[0]))))
 	for _, h := range hosts[1:] {

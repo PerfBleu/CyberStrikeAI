@@ -2,7 +2,7 @@
 
 [中文](../zh-CN/api-reference.md)
 
-CyberStrikeAI exposes built-in OpenAPI docs:
+算网运营事业群自动化渗透测试平台 exposes built-in OpenAPI docs:
 
 ```text
 /api-docs

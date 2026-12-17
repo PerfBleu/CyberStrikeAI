@@ -13,8 +13,8 @@ services:
     container_name: cyberstrike-ai
     restart: unless-stopped
     ports:
-      # Web 管理面（明文 HTTP，容器内用 --http 覆盖示例配置里的自签 HTTPS）
-      - "8080:8080"
+      # Web 管理面。宿主机 8080 留给 Makise，页面从 18082 嵌入。
+      - "127.0.0.1:18082:8080"
       # HTTP MCP：POST /mcp，请求头 X-MCP-Token
       - "8081:8081"
     environment:

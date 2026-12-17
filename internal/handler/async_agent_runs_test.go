@@ -88,13 +88,13 @@ func TestAsyncAdmissionDisconnectIdempotencyAndAccess(t *testing.T) {
 	if len(before) != len(after) {
 		t.Fatal("conflict polluted conversation")
 	}
-	// GET uses resource permissions, even when a caller guesses a run ID.
+	// Another account sees the same response as for a missing receipt.
 	w = httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
 	c.Params = gin.Params{{Key: "runId", Value: receipt.RunID}}
 	c.Set(security.ContextSessionKey, security.Session{UserID: "stranger", Scope: database.RBACScopeAssigned})
 	h.GetAgentRun(c)
-	if w.Code != 403 {
+	if w.Code != 404 {
 		t.Fatalf("unauthorized get %d", w.Code)
 	}
 	if ok, err := h.tasks.CancelTask(receipt.ConversationID, ErrTaskCancelled); !ok || err != nil {
@@ -187,5 +187,42 @@ func TestOpenAPIAsyncRunEndpoints(t *testing.T) {
 		if paths[path] == nil {
 			t.Errorf("missing %s", path)
 		}
+	}
+}
+
+func TestAgentRunResultIsPrivateToSubmittingUser(t *testing.T) {
+	db, err := database.NewDB(filepath.Join(t.TempDir(), "history.db"), zap.NewNop())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	conversation, err := db.CreateConversation("private history", database.ConversationCreateMeta{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := &database.AgentRun{RunID: "receipt", ConversationID: conversation.ID, UserID: "owner", Status: "completed"}
+	if err := db.CreateAgentRun(record); err != nil {
+		t.Fatal(err)
+	}
+	h := &AgentHandler{db: db}
+	for _, tc := range []struct {
+		name string
+		user string
+		want int
+	}{
+		{"same account", "owner", 200},
+		{"different account with global conversation access", "other", 404},
+		{"missing identity", "", 403},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(w)
+			c.Params = gin.Params{{Key: "runId", Value: record.RunID}}
+			c.Set(security.ContextSessionKey, security.Session{UserID: tc.user, Scope: database.RBACScopeAll})
+			h.GetAgentRun(c)
+			if w.Code != tc.want {
+				t.Fatalf("got HTTP %d, want %d", w.Code, tc.want)
+			}
+		})
 	}
 }

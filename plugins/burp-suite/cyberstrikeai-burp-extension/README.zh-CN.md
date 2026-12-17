@@ -1,4 +1,4 @@
-## CyberStrikeAI Burp Suite 插件（中文说明）
+## 算网运营事业群自动化渗透测试平台 Burp Suite 插件（中文说明）
 
 ### 功能概述
 
@@ -7,7 +7,7 @@
   - 调用 `POST /api/auth/login` 用用户名和密码换取 Token
   - 调用 `GET /api/auth/validate` 校验 Token
   - 验证通过后 Token 会保存在插件内存中（本次 Burp 会话有效）
-- 右键任意 HTTP 请求包 → **Send to CyberStrikeAI (stream test)**：
+- 右键任意 HTTP 请求包 → **Send to 算网运营事业群自动化渗透测试平台 (stream test)**：
   - 弹出发送对话框，可针对**当前流量**选择：
     - **项目**（`GET /api/projects`，新建对话时绑定 `projectId`）
     - **角色**（`GET /api/roles`）
@@ -90,7 +90,7 @@ cd plugins/burp-suite/cyberstrikeai-burp-extension
    - 成功：状态显示 `OK (token saved)`
    - 失败：状态会显示错误原因（例如密码错误、服务不可达、401/403 等）
 4) 在 Burp 的 Proxy/HTTP history/Repeater 等列表中选中一条 HTTP 包
-5) 右键 → **Send to CyberStrikeAI (stream test)**
+5) 右键 → **Send to 算网运营事业群自动化渗透测试平台 (stream test)**
 6) 在弹出框中按需选择**项目、角色、对话模式**，并编辑测试指令后点确定
 7) 每次发送后会在 `CyberStrikeAI` 标签页左侧显示一个“测试记录”（请求标题 + 模式/角色 + 状态）；点击对应记录即可在右侧查看该次的流式输出结果
 
@@ -114,6 +114,6 @@ cd plugins/burp-suite/cyberstrikeai-burp-extension
 
 - **右键发送后无流式输出**
   - 先确认已 Validate（拿到 Token）
-  - 确认 Burp 能访问到 CyberStrikeAI（网络/代理/防火墙）
+  - 确认 Burp 能访问到 算网运营事业群自动化渗透测试平台（网络/代理/防火墙）
   - 服务端的流式端点为 SSE，插件会解析 `data: {json}` 行；如果中间件缓冲可能影响实时性
 

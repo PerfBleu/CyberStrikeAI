@@ -375,6 +375,9 @@ func (db *DB) UserCanAccessResource(userID, scope, resourceType, resourceID stri
 		return true
 	}
 	if scope == RBACScopeOwn {
+		if resourceType == "asset" {
+			return db.userOwnsResource(userID, resourceType, resourceID)
+		}
 		if db.userOwnsResource(userID, resourceType, resourceID) {
 			return true
 		}

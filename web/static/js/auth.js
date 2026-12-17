@@ -758,7 +758,41 @@ async function initializeApp() {
     }
 
     clearAuthStorage();
+    if (await adoptMakiseSession()) {
+        return;
+    }
     showLoginOverlay();
+}
+
+async function adoptMakiseSession() {
+    try {
+        const response = await fetch('/api/auth/makise', { credentials: 'same-origin' });
+        if (!response.ok) {
+            return false;
+        }
+        const result = await response.json().catch(() => ({}));
+        if (!result.token) {
+            return false;
+        }
+        saveAuth(result.token, result.expires_at, {
+            user: result.user,
+            roles: result.roles,
+            permissions: result.permissions,
+            scope: result.scope,
+        });
+        hideLoginOverlay();
+        applyRBACToUI();
+        resolveAuthPromises(true);
+        if (!isAppInitialized) {
+            await bootstrapApp();
+        } else {
+            await refreshAppData();
+        }
+        return true;
+    } catch (error) {
+        console.warn('主平台会话未接入:', error);
+        return false;
+    }
 }
 
 // 用户菜单控制

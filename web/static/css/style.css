@@ -6530,6 +6530,8 @@ html[data-theme="dark"] .chat-input-container .send-btn:disabled::before {
 }
 
 .login-title .brand-wordmark {
+    white-space: normal;
+    line-height: 1.3;
     font-size: 1.375rem;
 }
 

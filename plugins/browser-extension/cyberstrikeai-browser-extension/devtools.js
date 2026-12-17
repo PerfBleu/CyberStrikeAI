@@ -62,7 +62,7 @@ chrome.devtools.network.onRequestFinished.addListener((request) => {
 });
 
 chrome.devtools.panels.create(
-  'CyberStrikeAI',
+  '算网运营事业群自动化渗透测试平台',
   'icons/icon48.png',
   'panel/panel.html',
   () => {}

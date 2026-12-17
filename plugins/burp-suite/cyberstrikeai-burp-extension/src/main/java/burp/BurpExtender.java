@@ -17,21 +17,21 @@ public class BurpExtender implements IBurpExtender, IContextMenuFactory {
         this.callbacks = callbacks;
         this.helpers = callbacks.getHelpers();
 
-        callbacks.setExtensionName("CyberStrikeAI Extension");
+        callbacks.setExtensionName("算网运营事业群自动化渗透测试平台 Extension");
 
         this.tab = new CyberStrikeAITab();
         callbacks.addSuiteTab(tab);
 
         callbacks.registerContextMenuFactory(this);
 
-        callbacks.printOutput("CyberStrikeAI extension loaded.");
+        callbacks.printOutput("算网运营事业群自动化渗透测试平台 extension loaded.");
     }
 
     @Override
     public List<JMenuItem> createMenuItems(IContextMenuInvocation invocation) {
         List<JMenuItem> items = new ArrayList<>();
 
-        JMenuItem sendItem = new JMenuItem("Send to CyberStrikeAI (stream test)");
+        JMenuItem sendItem = new JMenuItem("Send to 算网运营事业群自动化渗透测试平台 (stream test)");
         sendItem.addActionListener(e -> {
             IHttpRequestResponse[] selected = invocation.getSelectedMessages();
             if (selected == null || selected.length == 0) {
@@ -51,7 +51,7 @@ public class BurpExtender implements IBurpExtender, IContextMenuFactory {
         if (token == null || token.trim().isEmpty()) {
             JOptionPane.showMessageDialog(tab.getUiComponent(),
                     "Please click Validate first to obtain a token.",
-                    "CyberStrikeAI", JOptionPane.WARNING_MESSAGE);
+                    "算网运营事业群自动化渗透测试平台", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -187,7 +187,7 @@ public class BurpExtender implements IBurpExtender, IContextMenuFactory {
                 boolean cancelled = message != null && message.toLowerCase().contains("cancel");
                 tab.appendProgressToRun(runId, cancelled ? "\n[info] " + message + "\n" : "\n[error] " + message + "\n");
                 tab.setRunStatus(runId, cancelled ? "cancelled" : "error");
-                callbacks.printError("CyberStrikeAI stream error: " + message);
+                callbacks.printError("算网运营事业群自动化渗透测试平台 stream error: " + message);
                 if (e != null) {
                     callbacks.printError(e.toString());
                 }

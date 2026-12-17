@@ -38,6 +38,9 @@ func (db *DB) CreateAgentRun(r *AgentRun) error {
 	return err
 }
 func (db *DB) GetAgentRun(id string) (*AgentRun, error) { return db.readAgentRun("run_id=?", id) }
+func (db *DB) GetAgentRunForUser(userID, runID string) (*AgentRun, error) {
+	return db.readAgentRun("user_id=? AND run_id=?", userID, runID)
+}
 func (db *DB) FindAgentRun(user, key string) (*AgentRun, error) {
 	return db.readAgentRun("user_id=? AND idempotency_key=?", user, key)
 }

@@ -28,7 +28,7 @@ type acceptedRunExecutor func(context.Context, context.Context, context.CancelCa
 
 func (h *AgentHandler) submitAgentRunWithExecutor(c *gin.Context, multi bool, execute acceptedRunExecutor) {
 	session, ok := security.CurrentSession(c)
-	if !ok || !session.Permissions["chat:write"] || !session.Permissions["agent:execute"] {
+	if !ok || strings.TrimSpace(session.UserID) == "" || !session.Permissions["chat:write"] || !session.Permissions["agent:execute"] {
 		c.JSON(403, gin.H{"error": "forbidden"})
 		return
 	}
@@ -130,7 +130,12 @@ func (h *AgentHandler) agentRunReceipt(c *gin.Context, r *database.AgentRun) {
 	c.JSON(http.StatusAccepted, gin.H{"runId": r.RunID, "conversationId": r.ConversationID, "assistantMessageId": r.AssistantMessageID, "status": r.Status, "statusUrl": url})
 }
 func (h *AgentHandler) GetAgentRun(c *gin.Context) {
-	r, err := h.db.GetAgentRun(c.Param("runId"))
+	session, ok := security.CurrentSession(c)
+	if !ok || strings.TrimSpace(session.UserID) == "" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+		return
+	}
+	r, err := h.db.GetAgentRunForUser(session.UserID, c.Param("runId"))
 	if errors.Is(err, sql.ErrNoRows) {
 		c.JSON(404, gin.H{"error": "run not found"})
 		return

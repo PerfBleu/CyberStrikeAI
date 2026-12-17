@@ -176,6 +176,9 @@ function switchPage(pageId) {
     if (typeof applyRBACToUI === 'function') {
         applyRBACToUI(targetPage);
     }
+    if (document.documentElement.classList.contains('embed-mode') && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'cyberstrike-page', page: pageId }, '*');
+    }
 }
 window.switchPage = switchPage;
 

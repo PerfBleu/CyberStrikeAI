@@ -201,6 +201,70 @@ func (s Session) ScopeFor(permission string) string {
 	return strings.TrimSpace(s.Scope)
 }
 
+// IssueExternalSession 为主平台账号签发本机会话。权限由调用方按主平台角色算好。
+func (a *AuthManager) IssueExternalSession(session Session) (string, time.Time, error) {
+	if strings.TrimSpace(session.UserID) == "" || strings.TrimSpace(session.Username) == "" {
+		return "", time.Time{}, errors.New("external account is incomplete")
+	}
+	if session.Token == "" {
+		session.Token = uuid.NewString()
+	}
+	if session.ExpiresAt.IsZero() {
+		session.ExpiresAt = time.Now().Add(a.sessionDuration)
+	}
+	if session.Permissions == nil {
+		session.Permissions = map[string]bool{}
+	}
+	token := session.Token
+	expiresAt := session.ExpiresAt
+	for {
+		a.mu.RLock()
+		version := a.accessVersion
+		a.mu.RUnlock()
+		if a.publishSession(session, version) {
+			return token, expiresAt, nil
+		}
+	}
+}
+
+// ReplaceExternalSession 用同一令牌刷新主平台账号的权限。
+func (a *AuthManager) ReplaceExternalSession(token string, next Session) bool {
+	token = strings.TrimSpace(token)
+	if token == "" {
+		return false
+	}
+	digest := tokenDigest(token)
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	current, ok := a.sessions[digest]
+	if !ok || time.Now().After(current.ExpiresAt) {
+		return false
+	}
+	next.ExpiresAt = current.ExpiresAt
+	next.Token = ""
+	if next.Permissions == nil {
+		next.Permissions = map[string]bool{}
+	}
+	a.sessions[digest] = next
+	return true
+}
+
+// SessionForMakise 把主平台账号转换成内存会话。过期时间由签发函数补上。
+func SessionForMakise(identity MakiseIdentity) (Session, error) {
+	permissions, scope, err := PermissionsForMakiseRole(identity.Role)
+	if err != nil {
+		return Session{}, err
+	}
+	return Session{
+		UserID:      identity.ID,
+		Username:    identity.Username,
+		DisplayName: identity.Username,
+		Roles:       []string{MakiseRoleLabel(identity.Role)},
+		Permissions: permissions,
+		Scope:       scope,
+	}, nil
+}
+
 // ValidateToken checks whether the provided token is still valid.
 func (a *AuthManager) ValidateToken(token string) (Session, bool) {
 	if strings.TrimSpace(token) == "" {

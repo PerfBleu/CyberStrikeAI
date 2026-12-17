@@ -2,7 +2,7 @@
 
 [中文](../zh-CN/mcp-federation.md)
 
-CyberStrikeAI uses MCP as the primary tool protocol. Tools can be built-in, YAML-backed, Skill-local, or provided by external MCP servers.
+算网运营事业群自动化渗透测试平台 uses MCP as the primary tool protocol. Tools can be built-in, YAML-backed, Skill-local, or provided by external MCP servers.
 
 ## Built-In MCP
 

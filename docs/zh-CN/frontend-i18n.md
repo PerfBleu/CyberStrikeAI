@@ -1,6 +1,6 @@
-## CyberStrikeAI 前端国际化方案
+## 算网运营事业群自动化渗透测试平台 前端国际化方案
 
-本文档说明 CyberStrikeAI Web 前端（`web/templates/index.html` + `web/static/js/*.js`）的国际化设计与开发规范，确保在不引入打包工具和不改动后端路由的前提下，实现可扩展、低返工的多语言支持。
+本文档说明 算网运营事业群自动化渗透测试平台 Web 前端（`web/templates/index.html` + `web/static/js/*.js`）的国际化设计与开发规范，确保在不引入打包工具和不改动后端路由的前提下，实现可扩展、低返工的多语言支持。
 
 当前目标：
 

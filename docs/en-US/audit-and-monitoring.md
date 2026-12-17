@@ -2,7 +2,7 @@
 
 [中文](../zh-CN/audit-and-monitoring.md)
 
-CyberStrikeAI has separate observability streams:
+算网运营事业群自动化渗透测试平台 has separate observability streams:
 
 - Audit: who performed platform management actions.
 - Monitor: how tool executions ran.

@@ -280,12 +280,18 @@ func TestAssetAccessFiltersOwners(t *testing.T) {
 	if err := db.UpdateAsset(asset.ID, asset, RBACListAccess{Scope: RBACScopeAll}); err != nil {
 		t.Fatal(err)
 	}
-	projectAssets, total, err := db.ListAssets(20, 0, AssetListFilter{ProjectID: project.ID}, RBACListAccess{UserID: "user-b", Scope: RBACScopeOwn})
-	if err != nil || total != 1 || len(projectAssets) != 1 || projectAssets[0].ProjectName != "Alpha" {
-		t.Fatalf("project-bound asset access failed: total=%d assets=%#v err=%v", total, projectAssets, err)
+	for _, access := range []RBACListAccess{{}, {Scope: RBACScopeOwn}} {
+		_, count, err := db.ListAssets(10, 0, AssetListFilter{}, access)
+		if err != nil || count != 0 {
+			t.Fatalf("missing user could list assets: count=%d err=%v", count, err)
+		}
 	}
-	if !db.UserCanAccessResource("user-b", RBACScopeOwn, "asset", asset.ID) {
-		t.Fatal("project owner cannot access bound asset")
+	projectAssets, total, err := db.ListAssets(20, 0, AssetListFilter{ProjectID: project.ID}, RBACListAccess{UserID: "user-b", Scope: RBACScopeOwn})
+	if err != nil || total != 0 || len(projectAssets) != 0 {
+		t.Fatalf("own scope exposed another account's asset through its project: total=%d assets=%#v err=%v", total, projectAssets, err)
+	}
+	if db.UserCanAccessResource("user-b", RBACScopeOwn, "asset", asset.ID) {
+		t.Fatal("own scope must check the asset owner")
 	}
 }
 

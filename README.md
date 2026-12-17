@@ -1,20 +1,20 @@
 <div align="center">
-  <img src="images/logo.png" alt="CyberStrikeAI Logo" width="200" >
+  <img src="images/logo.png" alt="算网运营事业群自动化渗透测试平台 Logo" width="200" >
 </div>
 
-# CyberStrikeAI
+# 算网运营事业群自动化渗透测试平台
 
 
 [中文](README_CN.md) | [English](README.md)
 
 **The system of action for AI-native cybersecurity—where intent becomes governed execution, evidence becomes operational memory, and every operation improves the next.**
 
-CyberStrikeAI connects planning, execution, human oversight, evidence, and replay in one auditable workspace. Built in Go, it combines Pi-powered agents, MCP-native tools, RAG knowledge, visual workflows, and attack-chain modeling and analysis for authorized security operations.
+算网运营事业群自动化渗透测试平台 connects planning, execution, human oversight, evidence, and replay in one auditable workspace. Built in Go, it combines Pi-powered agents, MCP-native tools, RAG knowledge, visual workflows, and attack-chain modeling and analysis for authorized security operations.
 
 **Start here:** [Quick start](#quick-start-one-command-deployment) · [Documentation](docs/en-US/README.md) · [Security hardening](docs/en-US/security-hardening.md)
 
 > [!IMPORTANT]
-> Use CyberStrikeAI only on systems you own or are explicitly authorized to test. For shared or production environments, review the [security model](docs/en-US/security-model.md) and [hardening guide](docs/en-US/security-hardening.md) before enabling high-risk tools, WebShell, or C2 capabilities.
+> Use 算网运营事业群自动化渗透测试平台 only on systems you own or are explicitly authorized to test. For shared or production environments, review the [security model](docs/en-US/security-model.md) and [hardening guide](docs/en-US/security-hardening.md) before enabling high-risk tools, WebShell, or C2 capabilities.
 
 ## Interface & Integration Preview
 
@@ -149,20 +149,20 @@ CyberStrikeAI connects planning, execution, human oversight, evidence, and repla
 
 ## Plugins
 
-CyberStrikeAI includes optional integrations under `plugins/`.
+算网运营事业群自动化渗透测试平台 includes optional integrations under `plugins/`.
 
 - **Burp Suite extension**: `plugins/burp-suite/cyberstrikeai-burp-extension/`  
   Build output: `plugins/burp-suite/cyberstrikeai-burp-extension/dist/cyberstrikeai-burp-extension.jar`  
   Docs: `plugins/burp-suite/cyberstrikeai-burp-extension/README.md`
 - **Browser extension (Chrome / Edge)**: `plugins/browser-extension/cyberstrikeai-browser-extension/`  
-  Capture Network traffic in DevTools and send it to CyberStrikeAI for AI-assisted security testing—aligned with the Burp plugin.  
-  Install: `chrome://extensions/` → Load unpacked → F12 → **CyberStrikeAI** tab  
+  Capture Network traffic in DevTools and send it to 算网运营事业群自动化渗透测试平台 for AI-assisted security testing—aligned with the Burp plugin.\
+  Install: `chrome://extensions/` → Load unpacked → F12 → **算网运营事业群自动化渗透测试平台** tab\
   Package output: `plugins/browser-extension/cyberstrikeai-browser-extension/dist/cyberstrikeai-browser-extension.zip`  
   Docs: `plugins/browser-extension/cyberstrikeai-browser-extension/README.md` / `README.zh-CN.md`
 
 ## Tool Overview
 
-CyberStrikeAI ships with 100+ curated tools covering the whole kill chain:
+算网运营事业群自动化渗透测试平台 ships with 100+ curated tools covering the whole kill chain:
 
 <details>
 <summary><strong>View the complete tool categories</strong></summary>
@@ -288,7 +288,7 @@ right on the console page - the official repository, your own fork, or somebody 
 installation unpacked from a Release archive (no git) can be previewed and connected from the same
 page and updates in one click from then on.
 
-**CyberStrikeAI upgrade script:**
+**算网运营事业群自动化渗透测试平台 upgrade script:**
 1. (First time) enable the script: `chmod +x upgrade.sh`
 2. Upgrade with: `./upgrade.sh` (optional flags: `--check`, `--tag vX.Y.Z`, `--repo owner/name`, `--no-venv`, `--yes`). Local `tools/`, `roles/`, `skills/` and `agents/` are always preserved.
 3. The script will back up your `config.yaml` and `data/`, upgrade the code, update `config.yaml`'s `version`, then restart the server.
@@ -377,7 +377,7 @@ Build an attack chain for the latest engagement and export the node list with se
 
 <img src="./images/404StarLinkLogo.png" width="30%">
 
-CyberStrikeAI has joined [404Starlink](https://github.com/knownsec/404StarLink)
+算网运营事业群自动化渗透测试平台 has joined [404Starlink](https://github.com/knownsec/404StarLink)
 
 ## TCH Top-Ranked Intelligent Pentest Project  
 <div align="left">
@@ -397,13 +397,13 @@ CyberStrikeAI has joined [404Starlink](https://github.com/knownsec/404StarLink)
 <details>
 <summary><strong>WeCom group</strong></summary>
 
-<img src="./images/wecom-group-cyberstrikeai-qr.png" alt="CyberStrikeAI WeCom group QR code" width="280">
+<img src="./images/wecom-group-cyberstrikeai-qr.png" alt="算网运营事业群自动化渗透测试平台 WeCom group QR code" width="280">
 
 </details>
 
 ## License
 
-CyberStrikeAI is licensed under the Apache License 2.0.  
+算网运营事业群自动化渗透测试平台 is licensed under the Apache License 2.0.\
 See the [LICENSE](LICENSE) file for details.
 
 ---
@@ -412,7 +412,7 @@ See the [LICENSE](LICENSE) file for details.
 
 **This tool is for educational and authorized testing purposes only!**
 
-CyberStrikeAI is a professional security testing platform designed to assist security researchers, penetration testers, and IT professionals in conducting security assessments and vulnerability research **with explicit authorization**.
+算网运营事业群自动化渗透测试平台 is a professional security testing platform designed to assist security researchers, penetration testers, and IT professionals in conducting security assessments and vulnerability research **with explicit authorization**.
 
 **By using this tool, you agree to:**
 - Use this tool only on systems where you have clear written authorization

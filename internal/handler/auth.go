@@ -61,6 +61,11 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	if base := h.makiseBase(); base != "" {
+		h.loginWithMakise(c, base, req.Username, req.Password)
+		return
+	}
+
 	token, expiresAt, err := h.manager.Authenticate(req.Username, req.Password)
 	if err != nil {
 		if h.audit != nil {
@@ -162,6 +167,32 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 	if session.Username == "" {
 		session.Username = "admin"
 	}
+	if base := h.makiseBase(); base != "" {
+		if err := security.ChangeMakisePassword(c.Request.Context(), base, session.Username, oldPassword, newPassword); err != nil {
+			if h.audit != nil {
+				h.audit.Record(c, audit.Entry{
+					Level:    "warn",
+					Category: "auth",
+					Action:   "change_password",
+					Result:   "failure",
+					Message:  "修改密码失败：" + err.Error(),
+				})
+			}
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		h.manager.RevokeUserSessions(session.UserID)
+		if h.audit != nil {
+			h.audit.Record(c, audit.Entry{
+				Category: "auth",
+				Action:   "change_password",
+				Result:   "success",
+				Message:  "已通过主平台修改密码",
+			})
+		}
+		c.JSON(http.StatusOK, gin.H{"message": "密码已更新，请使用新密码重新登录"})
+		return
+	}
 	if !h.manager.CheckUserPassword(session.Username, oldPassword) {
 		if h.audit != nil {
 			h.audit.Record(c, audit.Entry{
@@ -211,6 +242,7 @@ func (h *AuthHandler) Validate(c *gin.Context) {
 		return
 	}
 
+	h.refreshMakiseSession(c, token)
 	session, ok := h.manager.ValidateToken(token)
 	if !ok {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "会话已过期"})
@@ -230,6 +262,114 @@ func (h *AuthHandler) Validate(c *gin.Context) {
 		"permission_scopes": session.PermissionScopes,
 		"scope":             session.Scope,
 	})
+}
+
+// MakiseSession 用浏览器里的主平台会话直接登录，避免在 iframe 里再输入一次密码。
+func (h *AuthHandler) MakiseSession(c *gin.Context) {
+	base := h.makiseBase()
+	if base == "" {
+		c.JSON(http.StatusNotFound, gin.H{"error": "未连接主平台"})
+		return
+	}
+	cookie, err := c.Cookie("makise_session")
+	if err != nil || strings.TrimSpace(cookie) == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "主平台未登录"})
+		return
+	}
+	identity, err := security.SessionMakise(c.Request.Context(), base, cookie)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		return
+	}
+	h.issueMakiseSession(c, identity)
+}
+
+func (h *AuthHandler) loginWithMakise(c *gin.Context, base, username, password string) {
+	identity, err := security.LoginMakise(c.Request.Context(), base, username, password)
+	if err != nil {
+		if h.audit != nil {
+			h.audit.Record(c, audit.Entry{
+				Level:    "warn",
+				Category: "auth",
+				Action:   "login",
+				Result:   "failure",
+				Message:  "主平台登录失败",
+				Actor:    username,
+			})
+		}
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		return
+	}
+	h.issueMakiseSession(c, identity)
+}
+
+func (h *AuthHandler) issueMakiseSession(c *gin.Context, identity security.MakiseIdentity) {
+	if identity.MustChangePassword {
+		c.JSON(http.StatusForbidden, gin.H{"error": "请先在主平台修改密码"})
+		return
+	}
+	session, err := security.SessionForMakise(identity)
+	if err != nil {
+		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+		return
+	}
+	token, expiresAt, err := h.manager.IssueExternalSession(session)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "创建会话失败"})
+		return
+	}
+	issued, _ := h.manager.ValidateToken(token)
+	if h.audit != nil {
+		h.audit.Record(c, audit.Entry{
+			Category:    "auth",
+			Action:      "login",
+			Result:      "success",
+			SessionHint: audit.HintFromToken(token),
+			Message:     "已使用主平台账号登录",
+			Actor:       issued.Username,
+		})
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"token":               token,
+		"expires_at":          expiresAt.UTC().Format(time.RFC3339),
+		"session_duration_hr": h.manager.SessionDurationHours(),
+		"user": gin.H{
+			"id":           issued.UserID,
+			"username":     issued.Username,
+			"display_name": issued.DisplayName,
+		},
+		"roles":             issued.Roles,
+		"permissions":       permissionKeys(issued.Permissions),
+		"permission_scopes": issued.PermissionScopes,
+		"scope":             issued.Scope,
+	})
+}
+
+func (h *AuthHandler) refreshMakiseSession(c *gin.Context, token string) {
+	base := h.makiseBase()
+	if base == "" {
+		return
+	}
+	cookie, err := c.Cookie("makise_session")
+	if err != nil || strings.TrimSpace(cookie) == "" {
+		return
+	}
+	identity, err := security.SessionMakise(c.Request.Context(), base, cookie)
+	if err != nil || identity.MustChangePassword {
+		return
+	}
+	session, err := security.SessionForMakise(identity)
+	if err != nil {
+		return
+	}
+	h.manager.ReplaceExternalSession(token, session)
+}
+
+func (h *AuthHandler) makiseBase() string {
+	if h == nil || h.config == nil {
+		return ""
+	}
+	return h.config.Auth.MakiseBaseURL()
 }
 
 func permissionKeys(perms map[string]bool) []string {

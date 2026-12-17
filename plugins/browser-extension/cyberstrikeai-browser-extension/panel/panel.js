@@ -207,7 +207,7 @@ async function probeTokenOnServer(force) {
         return;
       }
       if (isNetworkFetchError(err)) {
-        setStatus('Cannot reach server — confirm CyberStrikeAI is running', 'warn');
+        setStatus('Cannot reach server — confirm 算网运营事业群自动化渗透测试平台 is running', 'warn');
         updateConnSummary();
         return;
       }

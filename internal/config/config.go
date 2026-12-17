@@ -1275,6 +1275,16 @@ func normalizeHitlModeForPrompt(mode string) string {
 
 type AuthConfig struct {
 	SessionDurationHours int `yaml:"session_duration_hours" json:"session_duration_hours"`
+	// MakiseURL 非空时，登录账号和角色以主平台为准，不再使用本机用户库。
+	MakiseURL string `yaml:"makise_url,omitempty" json:"makise_url,omitempty"`
+}
+
+// MakiseBaseURL 返回主平台站点根地址。环境变量 CYBERSTRIKE_MAKISE_URL 优先于配置文件。
+func (c AuthConfig) MakiseBaseURL() string {
+	if v := strings.TrimSpace(os.Getenv("CYBERSTRIKE_MAKISE_URL")); v != "" {
+		return strings.TrimRight(v, "/")
+	}
+	return strings.TrimRight(strings.TrimSpace(c.MakiseURL), "/")
 }
 
 // MonitorConfig MCP 状态监控（tool_executions）保留策略。
@@ -2056,7 +2066,7 @@ func PrintMCPConfigJSON(mcp MCPConfig) {
 		},
 	}
 	b, _ := json.MarshalIndent(out, "", "  ")
-	fmt.Println("[CyberStrikeAI] MCP 配置（可复制到 Cursor / Claude Code 使用）：")
+	fmt.Println("[算网运营事业群自动化渗透测试平台] MCP 配置（可复制到 Cursor / Claude Code 使用）：")
 	fmt.Println("  Cursor: 放入 ~/.cursor/mcp.json 的 mcpServers，或项目 .cursor/mcp.json")
 	fmt.Println("  Claude Code: 放入 .mcp.json 或 ~/.claude.json 的 mcpServers")
 	fmt.Println("----------------------------------------------------------------")

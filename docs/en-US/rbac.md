@@ -1,8 +1,8 @@
-# CyberStrikeAI RBAC Administration Guide
+# 算网运营事业群自动化渗透测试平台 RBAC Administration Guide
 
 [中文](../zh-CN/rbac.md)
 
-CyberStrikeAI can execute Agents, MCP tools, WebShell operations, C2 actions, and batch jobs. RBAC therefore applies beyond navigation visibility: it is enforced across HTTP APIs, resource queries, Agent contexts, built-in and external MCP tools, background jobs, and chatbot execution.
+算网运营事业群自动化渗透测试平台 can execute Agents, MCP tools, WebShell operations, C2 actions, and batch jobs. RBAC therefore applies beyond navigation visibility: it is enforced across HTTP APIs, resource queries, Agent contexts, built-in and external MCP tools, background jobs, and chatbot execution.
 
 ---
 

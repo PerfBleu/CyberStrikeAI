@@ -46,6 +46,11 @@
 
     function readPreference() {
         try {
+            var params = new URLSearchParams(window.location.search);
+            var queryTheme = params.get('theme');
+            if (queryTheme === 'light' || queryTheme === 'dark') {
+                return queryTheme;
+            }
             return normalizePreference(localStorage.getItem(STORAGE_KEY));
         } catch (err) {
             return 'system';
@@ -99,6 +104,17 @@
         }
         applyTheme(normalized);
     }
+
+    window.addEventListener('message', function (event) {
+        var data = event.data || {};
+        if (!data || data.type !== 'makise-theme') {
+            return;
+        }
+        if (data.theme !== 'light' && data.theme !== 'dark') {
+            return;
+        }
+        savePreference(data.theme);
+    });
 
     window.setThemePreference = savePreference;
     window.getThemePreference = readPreference;
